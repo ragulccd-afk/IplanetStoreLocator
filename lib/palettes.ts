@@ -15,6 +15,8 @@ export const PALETTES: PaletteOption[] = [
   { id: 'teal', name: 'Teal & Cream', note: 'Deep teal, cream and coral buttons', swatches: ['#1B7268', '#2A9D8F', '#D2593B', '#F4EDE4'] },
   { id: 'classic', name: 'Classic Blue', note: 'The original blue look', swatches: ['#0066CC', '#2997FF', '#BFDBFE', '#FBFBFD'] },
   { id: 'navy-crimson', name: 'Navy & Crimson', note: 'Midnight navy, slate and red buttons', swatches: ['#2B2D42', '#8D99AE', '#EDF2F4', '#EF233C', '#D90429'] },
+  { id: 'december', name: 'December Festive', note: 'Pine emerald, winter frost and holiday crimson', swatches: ['#059669', '#10B981', '#D1FAE5', '#DC2626', '#F3F9F6'] },
+  { id: 'apple', name: 'Apple Minimal', note: 'Apple.com #F5F5F7, #1D1D1F ink and Apple Blue', swatches: ['#0071E3', '#2997FF', '#1D1D1F', '#F5F5F7'] },
 ];
 
 export const DEFAULT_PALETTE = 'purple';

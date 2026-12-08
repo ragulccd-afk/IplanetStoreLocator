@@ -228,6 +228,114 @@
   --pal-brand-dark: 169 180 198;
 }
 
+:root[data-palette="december"] {
+  --blue-50: 236 253 245;
+  --blue-100: 209 250 229;
+  --blue-200: 167 243 208;
+  --blue-300: 110 231 183;
+  --blue-400: 52 211 153;
+  --blue-500: 16 185 129;
+  --blue-600: 5 150 105;
+  --blue-700: 4 120 87;
+  --blue-800: 6 95 70;
+  --blue-900: 6 78 59;
+  --blue-950: 2 44 34;
+  --gray-50: 247 251 249;
+  --gray-100: 236 244 240;
+  --gray-200: 214 228 221;
+  --gray-300: 184 205 195;
+  --gray-400: 132 158 147;
+  --gray-500: 88 115 104;
+  --gray-600: 64 89 79;
+  --gray-700: 46 68 59;
+  --gray-800: 28 48 41;
+  --gray-900: 15 41 34;
+  --gray-950: 8 24 19;
+  --zinc-50: 245 249 247;
+  --zinc-100: 233 242 238;
+  --zinc-200: 209 224 217;
+  --zinc-300: 176 198 188;
+  --zinc-400: 130 156 145;
+  --zinc-500: 89 116 105;
+  --zinc-600: 60 85 75;
+  --zinc-700: 38 61 52;
+  --zinc-800: 22 46 38;
+  --zinc-900: 15 34 28;
+  --zinc-950: 8 22 18;
+  --pal-page: 243 249 246;
+  --pal-page-dark: 8 22 18;
+  --pal-card-dark: 15 34 28;
+  --pal-bar-dark: 11 26 21;
+  --pal-card2-dark: 22 46 38;
+  --pal-ink: 15 41 34;
+  --pal-brand: 5 150 105;
+  --pal-brand-dark: 4 120 87;
+  --pal-brand-light: 52 211 153;
+  --pal-brand-mid: 16 185 129;
+  --pal-brand-soft: 110 231 183;
+  --pal-brand-pale: 167 243 208;
+  --pal-accent-a: 220 38 38;
+  --pal-accent-b: 185 28 28;
+  --pal-accent-c: 153 27 27;
+  --pal-tint-1: 220 245 234;
+  --pal-tint-2: 242 251 247;
+  --pal-tint-dark: 13 38 30;
+}
+
+:root[data-palette="apple"] {
+  --blue-50: 235 245 255;
+  --blue-100: 214 235 255;
+  --blue-200: 173 214 255;
+  --blue-300: 112 184 255;
+  --blue-400: 41 151 255;
+  --blue-500: 0 119 237;
+  --blue-600: 0 113 227;
+  --blue-700: 0 94 196;
+  --blue-800: 0 74 158;
+  --blue-900: 0 56 122;
+  --blue-950: 0 36 82;
+  --gray-50: 250 250 252;
+  --gray-100: 245 245 247;
+  --gray-200: 229 229 234;
+  --gray-300: 210 210 215;
+  --gray-400: 152 152 157;
+  --gray-500: 134 134 139;
+  --gray-600: 110 110 115;
+  --gray-700: 66 66 69;
+  --gray-800: 44 44 46;
+  --gray-900: 29 29 31;
+  --gray-950: 16 16 18;
+  --zinc-50: 250 250 252;
+  --zinc-100: 245 245 247;
+  --zinc-200: 229 229 234;
+  --zinc-300: 210 210 215;
+  --zinc-400: 152 152 157;
+  --zinc-500: 134 134 139;
+  --zinc-600: 99 99 102;
+  --zinc-700: 58 58 60;
+  --zinc-800: 44 44 46;
+  --zinc-900: 28 28 30;
+  --zinc-950: 10 10 12;
+  --pal-page: 245 245 247;
+  --pal-page-dark: 0 0 0;
+  --pal-card-dark: 22 22 23;
+  --pal-bar-dark: 16 16 18;
+  --pal-card2-dark: 29 29 31;
+  --pal-ink: 29 29 31;
+  --pal-brand: 0 113 227;
+  --pal-brand-dark: 0 94 196;
+  --pal-brand-light: 41 151 255;
+  --pal-brand-mid: 0 119 237;
+  --pal-brand-soft: 112 184 255;
+  --pal-brand-pale: 214 235 255;
+  --pal-accent-a: 0 113 227;
+  --pal-accent-b: 0 119 237;
+  --pal-accent-c: 0 94 196;
+  --pal-tint-1: 240 240 245;
+  --pal-tint-2: 245 245 247;
+  --pal-tint-dark: 24 24 26;
+}
+
 :root {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
   --color-brand: rgb(var(--pal-brand));
@@ -1044,6 +1152,8 @@ body::after {
 }
 
 :root[data-palette="navy-crimson"] .login-frame { --ls-sun: rgb(var(--pal-accent-a) / 0.75); --ls-btn-bg: linear-gradient(135deg, rgb(var(--pal-accent-a)), rgb(var(--pal-accent-b))); --ls-btn-fg: #fff; }
+:root[data-palette="december"] .login-frame { --ls-sun: rgb(var(--pal-accent-a) / 0.7); --ls-btn-bg: linear-gradient(135deg, rgb(var(--pal-brand)), rgb(var(--pal-brand-dark))); --ls-btn-fg: #fff; }
+:root[data-palette="apple"] .login-frame { --ls-sun: rgb(var(--pal-brand-light) / 0.55); --ls-btn-bg: linear-gradient(135deg, rgb(var(--pal-brand)), rgb(var(--pal-brand-mid))); --ls-btn-fg: #fff; }
 .login-submit { background: var(--ls-btn-bg, #fff); color: var(--ls-btn-fg, rgb(var(--pal-brand-dark))); }
 .login-submit:hover:not(:disabled) { filter: brightness(1.06); }
 

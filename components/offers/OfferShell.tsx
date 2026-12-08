@@ -25,26 +25,49 @@ function Sparkle({ className = '' }: { className?: string }) {
   );
 }
 
+/** A crisp winter snowflake for the December month campaign theme. Decoration only. */
+export function SnowflakeIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 48 48" className={className} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M24 4v40M6.7 14l34.6 20M41.3 14L6.7 34" />
+      <path d="M19 9l5 5 5-5M19 39l5-5 5 5M9 19l6-1-2-6M39 29l-6 1 2 6M39 19l-6-1 2-6M9 29l6 1-2 6" />
+    </svg>
+  );
+}
+
 /**
- * Frame shared by the Store Offers and Bank Offers panels. The festive look (gold border, warm glow, lamp and
- * sparkles) and the label appear only while a campaign is running; afterwards this is a plain panel again.
+ * Frame shared by the Store Offers and Bank Offers panels. Festive looks ("Diwali" warm gold,
+ * "December" winter evergreen & frost) and the label appear only while a campaign is running.
  */
 export function OfferShell({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
   const { load } = useOffers();
   const campaign = load.status === 'ready' ? load.data.campaign : null;
-  const festive = campaign?.theme === 'Diwali';
+  const theme = campaign?.theme;
+  const isDiwali = theme === 'Diwali';
+  const isDecember = theme === 'December';
   const label = campaign?.label || null;
 
+  const frameClass = isDiwali
+    ? 'border-amber-300/80 dark:border-amber-600/50 bg-gradient-to-br from-amber-50 via-white to-orange-50 dark:from-amber-950/40 dark:via-pal-card-dark dark:to-orange-950/30 shadow-[0_8px_30px_-12px_rgba(217,119,6,0.45)]'
+    : isDecember
+    ? 'border-emerald-300/80 dark:border-emerald-600/50 bg-gradient-to-br from-emerald-50/90 via-white to-sky-50 dark:from-emerald-950/40 dark:via-pal-card-dark dark:to-sky-950/30 shadow-[0_8px_30px_-12px_rgba(5,150,105,0.35)]'
+    : 'border-gray-200/80 dark:border-white/10 bg-white dark:bg-pal-card-dark shadow-sm';
+
+  const iconClass = isDiwali
+    ? 'text-amber-600 dark:text-amber-400'
+    : isDecember
+    ? 'text-emerald-600 dark:text-emerald-400'
+    : 'text-blue-600 dark:text-blue-400';
+
+  const pillClass = isDiwali
+    ? 'bg-amber-500 text-white shadow-sm'
+    : isDecember
+    ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm'
+    : 'bg-gray-100 text-gray-600 dark:bg-zinc-800 dark:text-gray-300';
+
   return (
-    <section
-      aria-label={title}
-      className={`relative overflow-hidden rounded-3xl border p-5 transition-colors ${
-        festive
-          ? 'border-amber-300/80 dark:border-amber-600/50 bg-gradient-to-br from-amber-50 via-white to-orange-50 dark:from-amber-950/40 dark:via-pal-card-dark dark:to-orange-950/30 shadow-[0_8px_30px_-12px_rgba(217,119,6,0.45)]'
-          : 'border-gray-200/80 dark:border-white/10 bg-white dark:bg-pal-card-dark shadow-sm'
-      }`}
-    >
-      {festive && (
+    <section aria-label={title} className={`relative overflow-hidden rounded-3xl border p-5 transition-colors ${frameClass}`}>
+      {isDiwali && (
         <>
           <DiyaIcon className="pointer-events-none absolute -right-1 -top-1 h-12 w-16 opacity-90" />
           <Sparkle className="pointer-events-none absolute right-16 top-3 h-3 w-3 text-amber-400/80" />
@@ -53,21 +76,23 @@ export function OfferShell({ title, icon, children }: { title: string; icon: Rea
         </>
       )}
 
+      {isDecember && (
+        <>
+          <SnowflakeIcon className="pointer-events-none absolute right-2 top-2 h-11 w-11 text-emerald-500/30 dark:text-emerald-400/25" />
+          <Sparkle className="pointer-events-none absolute right-14 top-3.5 h-3 w-3 text-teal-400/80" />
+          <Sparkle className="pointer-events-none absolute right-5 top-14 h-2.5 w-2.5 text-sky-400/80" />
+          <div className="pointer-events-none absolute -left-10 -bottom-10 h-32 w-32 rounded-full bg-emerald-300/20 blur-2xl" />
+          <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-sky-300/20 blur-2xl" />
+        </>
+      )}
+
       <div className="relative">
         <div className="mb-3 flex flex-wrap items-center gap-2 pr-16">
           <h2 className="flex items-center gap-2 text-base font-extrabold tracking-tight text-gray-950 dark:text-white">
-            <span className={festive ? 'text-amber-600 dark:text-amber-400' : 'text-blue-600 dark:text-blue-400'}>{icon}</span>
+            <span className={iconClass}>{icon}</span>
             {title}
           </h2>
-          {label && (
-            <span
-              className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest ${
-                festive ? 'bg-amber-500 text-white shadow-sm' : 'bg-gray-100 text-gray-600 dark:bg-zinc-800 dark:text-gray-300'
-              }`}
-            >
-              {label}
-            </span>
-          )}
+          {label && <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest ${pillClass}`}>{label}</span>}
         </div>
         {children}
       </div>

@@ -203,7 +203,7 @@ test('a missing sheet, a missing column and a bad campaign are all caught', () =
   badCamp.Campaign = [CAMP_H, campRow({ 'Start Date': '2026-11-10', 'End Date': '2026-11-01' }), campRow({ 'Campaign Name': 'X', Theme: 'Holi' })];
   const e = errorsOf(badCamp);
   assert.ok(e.some((x) => /End Date is before Start Date/.test(x)));
-  assert.ok(e.some((x) => /Theme must be Diwali or None/.test(x)));
+  assert.ok(e.some((x) => /Theme must be Diwali, December or None/.test(x)));
 });
 test('cost and margin columns are refused, and internal working sheets are ignored with a warning', () => {
   const s: Record<string, unknown[][]> = good();
