@@ -29,7 +29,23 @@ function isWithoutCashify(tradeIn: string | null): boolean {
 
 function OfferRow({ o, compact = false }: { o: StoreOfferData; compact?: boolean }) {
   const value = storeValueLabel(o);
-  const heading = compact ? o.customer !== 'All Customers' ? o.customer : o.offerType : o.tradeIn ?? o.offerType;
+  const heading = compact ? (o.customer !== 'All Customers' ? o.customer : o.offerType) : o.tradeIn ?? o.offerType;
+  if (compact) {
+    return (
+      <li className="min-w-0 flex flex-col gap-1.5 rounded-2xl border border-gray-100 bg-white/90 p-3 dark:border-white/10 dark:bg-zinc-900/60">
+        {value && (
+          <span className="self-start rounded-lg bg-amber-100 px-2 py-1 text-xs font-extrabold leading-none text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
+            {value}
+          </span>
+        )}
+        <div className="min-w-0 space-y-0.5">
+          <p className="text-xs font-bold leading-snug text-gray-950 dark:text-white">{heading}</p>
+          <p className="text-[11px] leading-snug text-gray-600 dark:text-gray-300 break-words">{o.offerText}</p>
+          {validity(o) && <p className="pt-0.5 text-[10px] leading-tight text-gray-400">{validity(o)}</p>}
+        </div>
+      </li>
+    );
+  }
   return (
     <li className="flex items-start gap-3 rounded-2xl border border-gray-100 bg-white/80 px-3.5 py-3 dark:border-white/10 dark:bg-zinc-900/50">
       {value && (
@@ -60,18 +76,18 @@ function SplitTradeInGroup({ rows }: { rows: StoreOfferData[] }) {
   }
 
   return (
-    <div className="space-y-2">
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <p className="px-1 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Without Cashify</p>
+    <div className="space-y-2.5">
+      <div className="grid grid-cols-2 gap-2">
+        <div className="min-w-0 space-y-1.5">
+          <p className="px-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Without Cashify</p>
           <ul className="space-y-2">
             {withoutRows.map((o) => (
               <OfferRow key={o.offerId} o={o} compact />
             ))}
           </ul>
         </div>
-        <div className="space-y-1.5">
-          <p className="px-1 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">With Cashify / Servify</p>
+        <div className="min-w-0 space-y-1.5">
+          <p className="px-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">With Cashify</p>
           <ul className="space-y-2">
             {withRows.map((o) => (
               <OfferRow key={o.offerId} o={o} compact />
