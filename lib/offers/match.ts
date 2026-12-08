@@ -7,9 +7,16 @@ import type { BankOfferData, CatalogueProduct, StoreOfferData } from './types';
 
 export const norm = (s: string | null | undefined): string => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
-/** The catalogue Class names a model family; a few products have none, so fall back to the name. */
+/** Strip memory/storage specs (e.g. "128GB", "1TB", "16GB/512GB", "16-256GB") so all storage variants share the same model family key. */
+function stripStorage(s: string): string {
+  return s
+    .replace(/\b\d+\s*(?:GB|TB)?\s*[/\-]\s*\d+\s*(?:GB|TB)?\b/gi, ' ')
+    .replace(/\b\d+\s*(?:GB|TB)\b/gi, ' ');
+}
+
+/** The catalogue Class names a model family; strip any appended storage and fall back to the name if Class is null. */
 function familyKey(p: CatalogueProduct): string {
-  return norm(p.class) || norm(p.name);
+  return norm(stripStorage(p.class || '')) || norm(stripStorage(p.name));
 }
 
 /** Store offers name the family exactly (e.g. "iPhone 17 Pro"); variant and storage narrow it if given. */
