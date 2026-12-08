@@ -101,6 +101,11 @@ test('an offer without storage applies to all memory variants even when class is
   assert.equal(storeOfferMatches(o15, P('iPhone 15 Pro 128GB', null)), false);
   const oMac = { productName: 'Macbook Air 13 M5', variant: null, storage: null };
   assert.equal(storeOfferMatches(oMac, P('Macbook Air 13 M5 16GB/512GB', 'Macbook Air 13 M5 16GB/512GB', 'Mac')), true);
+  assert.equal(storeOfferMatches({ productName: 'iPhone 16 (New MRP)', variant: 'New MRP', storage: null }, P('iPhone 16 128GB', 'iPhone 16')), true);
+  assert.equal(storeOfferMatches({ productName: 'iPhone 17', variant: 'New MRP', storage: null }, P('iPhone 17 256GB', 'iPhone 17')), true);
+  assert.equal(storeOfferMatches({ productName: 'MacBook Air 13', variant: 'M5', storage: null }, P('Macbook Air 13 M5 16GB/512GB', 'Macbook Air 13 M5', 'Mac')), true);
+  assert.equal(storeOfferMatches({ productName: 'iPad 11 (11G) (Cellular)', variant: null, storage: null }, P('iPad 11 (11G) CELL 256GB', 'iPad 11 (11G) CELL', 'iPad')), true);
+  assert.equal(storeOfferMatches({ productName: 'Watch S12 (Cellular)', variant: null, storage: null }, P('WatchS12CELL42', null, 'Watch')), true);
 });
 test('bank offers: Exact needs the same family, Contains-all needs every word', () => {
   assert.equal(bankOfferMatches({ matchType: 'Exact', matchText: 'iphone17' }, P('iPhone 17 256GB', 'iPhone 17')), true);
