@@ -17,9 +17,19 @@ function validity(o: { validFrom: string | null; validUntil: string | null }): s
   return null;
 }
 
-function OfferRow({ o }: { o: StoreOfferData }) {
+function isWithCashify(tradeIn: string | null): boolean {
+  const t = (tradeIn ?? '').toLowerCase();
+  return t.includes('with cashify') && !t.includes('without');
+}
+
+function isWithoutCashify(tradeIn: string | null): boolean {
+  const t = (tradeIn ?? '').toLowerCase();
+  return t.includes('without cashify') || t.includes('unconditional');
+}
+
+function OfferRow({ o, compact = false }: { o: StoreOfferData; compact?: boolean }) {
   const value = storeValueLabel(o);
-  const heading = o.tradeIn ?? o.offerType;
+  const heading = compact ? o.customer !== 'All Customers' ? o.customer : o.offerType : o.tradeIn ?? o.offerType;
   return (
     <li className="flex items-start gap-3 rounded-2xl border border-gray-100 bg-white/80 px-3.5 py-3 dark:border-white/10 dark:bg-zinc-900/50">
       {value && (
@@ -31,6 +41,52 @@ function OfferRow({ o }: { o: StoreOfferData }) {
         {validity(o) && <p className="mt-0.5 text-[11px] text-gray-400">{validity(o)}</p>}
       </div>
     </li>
+  );
+}
+
+function SplitTradeInGroup({ rows }: { rows: StoreOfferData[] }) {
+  const withoutRows = rows.filter((o) => isWithoutCashify(o.tradeIn));
+  const withRows = rows.filter((o) => isWithCashify(o.tradeIn));
+  const otherRows = rows.filter((o) => !isWithoutCashify(o.tradeIn) && !isWithCashify(o.tradeIn));
+
+  if (withoutRows.length === 0 || withRows.length === 0) {
+    return (
+      <ul className="space-y-2">
+        {rows.map((o) => (
+          <OfferRow key={o.offerId} o={o} />
+        ))}
+      </ul>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <p className="px-1 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Without Cashify</p>
+          <ul className="space-y-2">
+            {withoutRows.map((o) => (
+              <OfferRow key={o.offerId} o={o} compact />
+            ))}
+          </ul>
+        </div>
+        <div className="space-y-1.5">
+          <p className="px-1 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">With Cashify / Servify</p>
+          <ul className="space-y-2">
+            {withRows.map((o) => (
+              <OfferRow key={o.offerId} o={o} compact />
+            ))}
+          </ul>
+        </div>
+      </div>
+      {otherRows.length > 0 && (
+        <ul className="space-y-2">
+          {otherRows.map((o) => (
+            <OfferRow key={o.offerId} o={o} />
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -62,11 +118,7 @@ export function StoreOffersPanel() {
             {groups.map((g, i) => (
               <div key={g.title ?? i}>
                 {g.title && <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-widest text-gray-500 dark:text-gray-400">{g.title}</p>}
-                <ul className="space-y-2">
-                  {g.rows.map((o) => (
-                    <OfferRow key={o.offerId} o={o} />
-                  ))}
-                </ul>
+                <SplitTradeInGroup rows={g.rows} />
               </div>
             ))}
             {terms.length > 0 && (
