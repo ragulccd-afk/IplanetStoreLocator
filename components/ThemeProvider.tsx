@@ -1,8 +1,20 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { PALETTE_KEY, PALETTES } from '@/lib/palettes';
 
 type Theme = 'light' | 'dark';
+const VALID_PALETTES = new Set(PALETTES.map((p) => p.id));
+
+function applyGlobalPalette(id: string) {
+  if (!VALID_PALETTES.has(id)) return;
+  document.documentElement.setAttribute('data-palette', id);
+  try {
+    localStorage.setItem(PALETTE_KEY, id);
+  } catch {
+    /* ignore storage failures */
+  }
+}
 
 interface ThemeContextType {
   theme: Theme;
@@ -33,6 +45,45 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       applyTheme(initial);
     }
     setMounted(true);
+  }, []);
+
+  // Keep every user's browser (including /login) synced with the global palette chosen by Admin.
+  useEffect(() => {
+    let cancelled = false;
+    const syncPalette = async () => {
+      try {
+        const res = await fetch('/api/theme', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled && typeof data.palette === 'string') {
+          applyGlobalPalette(data.palette);
+        }
+      } catch {
+        /* ignore transient network glitches */
+      }
+    };
+
+    syncPalette();
+    const interval = setInterval(syncPalette, 60000);
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === 'visible') syncPalette();
+    };
+    const onLocalPalette = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (typeof id === 'string') applyGlobalPalette(id);
+    };
+
+    document.addEventListener('visibilitychange', onFocusOrVisible);
+    window.addEventListener('focus', onFocusOrVisible);
+    window.addEventListener('iplanet-palette-changed', onLocalPalette);
+
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
+      window.removeEventListener('focus', onFocusOrVisible);
+      window.removeEventListener('iplanet-palette-changed', onLocalPalette);
+    };
   }, []);
 
   const applyTheme = (t: Theme) => {

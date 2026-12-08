@@ -11,17 +11,28 @@ function apply(id: string) {
   } catch {
     /* private mode: the choice just lasts until the page is closed */
   }
+  window.dispatchEvent(new CustomEvent('iplanet-palette-changed', { detail: id }));
 }
 
-/** Admin theme menu: choose the colour palette. Saved in this browser. */
+/** Admin theme menu: choose the global colour palette for all users across every login. */
 export function PalettePicker() {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState(DEFAULT_PALETTE);
+  const [saving, setSaving] = useState(false);
   const [alignRight, setAlignRight] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setCurrent(document.documentElement.getAttribute('data-palette') || DEFAULT_PALETTE);
+    fetch('/api/theme', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.palette) {
+          apply(d.palette);
+          setCurrent(d.palette);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -36,10 +47,28 @@ export function PalettePicker() {
     };
   }, [open]);
 
-  const choose = (id: string) => {
+  const choose = async (id: string) => {
+    const prev = current;
     apply(id);
     setCurrent(id);
     setOpen(false);
+    setSaving(true);
+    try {
+      const res = await fetch('/api/theme', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ palette: id }),
+      });
+      if (!res.ok) {
+        apply(prev);
+        setCurrent(prev);
+      }
+    } catch {
+      apply(prev);
+      setCurrent(prev);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -86,7 +115,9 @@ export function PalettePicker() {
               {current === p.id && <Check className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />}
             </button>
           ))}
-          <p className="px-3 pb-2 pt-1.5 text-[11px] text-gray-400">Saved in this browser. Light and dark mode work with every theme.</p>
+          <p className="px-3 pb-2 pt-1.5 text-[11px] text-gray-400">
+            {saving ? 'Saving for all users…' : 'Applies to all users across every login. Light and dark mode work with every theme.'}
+          </p>
         </div>
       )}
     </div>
