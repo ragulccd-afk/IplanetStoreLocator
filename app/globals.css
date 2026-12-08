@@ -1154,6 +1154,41 @@ body::after {
 :root[data-palette="navy-crimson"] .login-frame { --ls-sun: rgb(var(--pal-accent-a) / 0.75); --ls-btn-bg: linear-gradient(135deg, rgb(var(--pal-accent-a)), rgb(var(--pal-accent-b))); --ls-btn-fg: #fff; }
 :root[data-palette="december"] .login-frame { --ls-sun: rgb(var(--pal-accent-a) / 0.7); --ls-btn-bg: linear-gradient(135deg, rgb(var(--pal-brand)), rgb(var(--pal-brand-dark))); --ls-btn-fg: #fff; }
 :root[data-palette="apple"] .login-frame { --ls-sun: rgb(var(--pal-brand-light) / 0.55); --ls-btn-bg: linear-gradient(135deg, rgb(var(--pal-brand)), rgb(var(--pal-brand-mid))); --ls-btn-fg: #fff; }
+
+/* Keep the December festive offer box consistent even when Dark Mode is toggled on the page */
+:root.dark .offer-theme-locked {
+  color: #111827;
+}
+:root.dark .offer-theme-locked input,
+:root.dark .offer-theme-locked [class*="dark:bg-zinc-900"] {
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #111827;
+  border-color: rgba(209, 250, 229, 0.9);
+}
+:root.dark .offer-theme-locked [class*="dark:bg-zinc-800"] {
+  background-color: rgba(243, 244, 246, 0.9);
+  color: #374151;
+}
+:root.dark .offer-theme-locked [class*="dark:text-white"] {
+  color: #0f172a;
+}
+:root.dark .offer-theme-locked [class*="dark:text-gray-300"],
+:root.dark .offer-theme-locked [class*="dark:text-gray-400"] {
+  color: #4b5563;
+}
+:root.dark .offer-theme-locked [class*="dark:border-white/10"],
+:root.dark .offer-theme-locked [class*="dark:border-white/15"],
+:root.dark .offer-theme-locked [class*="dark:border-zinc-700"] {
+  border-color: #e5e7eb;
+}
+:root.dark .offer-theme-locked [class*="dark:bg-amber-900"] {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+:root.dark .offer-theme-locked [class*="dark:bg-blue-950"] {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+}
 .login-submit { background: var(--ls-btn-bg, #fff); color: var(--ls-btn-fg, rgb(var(--pal-brand-dark))); }
 .login-submit:hover:not(:disabled) { filter: brightness(1.06); }
 
