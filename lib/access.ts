@@ -34,6 +34,10 @@ const SALES_ALLOWED: Rule[] = [
   { path: '/gsx' },
   { path: '/invoices' },
   { path: '/ecom' },
+  { path: '/iplanet-one' },
+  { path: '/apple-in' },
+  { path: '/ai-assistant' },
+  { path: '/mcube-dialer' },
   { path: '/account' },
   // APIs: identity and sign-out
   { path: '/api/me' },

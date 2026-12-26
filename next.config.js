@@ -9,7 +9,7 @@ const securityHeaders = [
   { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self), payment=(), usb=()' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(self "https://app.mcube.com" "https://dialer.mcube.com"), geolocation=(self), payment=(), usb=()' },
 ];
 
 /** @type {import('next').NextConfig} */

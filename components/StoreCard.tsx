@@ -19,6 +19,9 @@ import {
   Activity,
   MessageCircle,
   Package,
+  Mail,
+  Share2,
+  X,
 } from 'lucide-react';
 
 interface StoreCardProps {
@@ -80,9 +83,9 @@ function waUrl(phone: string | null, storeName: string): string {
   return num ? `https://wa.me/91${num.replace(/^91/, '')}?text=${msg}` : '';
 }
 
-/** Build the plain-text share message with the store's dynamic Google Maps link. */
-function buildShareMessage(mapsUrl: string): string {
-  return [
+/** Build the plain-text share message with the selected store's name, address, and Google Maps link. */
+function buildShareMessage(storeName: string, address: string | null | undefined, mapsUrl: string): string {
+  const lines = [
     'Hello,',
     '',
     'Greetings from iPlanet.',
@@ -91,24 +94,31 @@ function buildShareMessage(mapsUrl: string): string {
     '',
     'We would be delighted to assist you. Kindly visit our store using the location shared below for further assistance.',
     '',
+    `🏬 Store: ${storeName}`,
+  ];
+  if (address?.trim()) lines.push(`📌 Address: ${address.trim()}`);
+  lines.push(
     `📍 Store Location: ${mapsUrl}`,
     '',
     'We look forward to assisting you.',
     '',
     'Best regards,',
-    'iPlanet Team',
-  ].join('\n');
+    'iPlanet Team'
+  );
+  return lines.join('\n');
 }
 
 /** Build rich HTML so email clients (like Gmail) paste a clickable store location link. */
-function buildShareHtml(mapsUrl: string): string {
-  const safeUrl = mapsUrl.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+function buildShareHtml(storeName: string, address: string | null | undefined, mapsUrl: string): string {
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const safeUrl = esc(mapsUrl);
+  const addressHtml = address?.trim() ? `<br/>📌 Address: ${esc(address.trim())}` : '';
   return [
     '<p>Hello,</p>',
     '<p>Greetings from iPlanet.</p>',
     '<p>Thank you for reaching out to us.</p>',
     '<p>We would be delighted to assist you. Kindly visit our store using the location shared below for further assistance.</p>',
-    `<p>📍 Store Location: <a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeUrl}</a></p>`,
+    `<p>🏬 Store: <strong>${esc(storeName)}</strong>${addressHtml}<br/>📍 Store Location: <a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeUrl}</a></p>`,
     '<p>We look forward to assisting you.</p>',
     '<p>Best regards,<br/>iPlanet Team</p>',
   ].join('');
@@ -119,6 +129,7 @@ export const StoreCard: React.FC<StoreCardProps> = ({ result, isSelected, onSele
 
   const [showStock, setShowStock] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
+  const [showShareMenu, setShowShareMenu] = useState(false);
   const openStatus = useMemo(() => isOpenNow(store.openingTime, store.closingTime), [store.openingTime, store.closingTime]);
   const whatsappUrl = waUrl(store.phone, store.storeName);
   const mapsOpenUrl =
@@ -127,31 +138,21 @@ export const StoreCard: React.FC<StoreCardProps> = ({ result, isSelected, onSele
       ? `https://www.google.com/maps/search/?api=1&query=${store.latitude},${store.longitude}`
       : directionsUrl);
 
-  const handleShareLocation = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    if (!mapsOpenUrl) return;
-    // Pass the Maps URL inline in `text` (without a separate `url` field) so WhatsApp/SMS
-    // place the clickable link right on the "📍 Location:" line instead of at the bottom.
-    const text = buildShareMessage(mapsOpenUrl);
+  const shareText = useMemo(
+    () => (mapsOpenUrl ? buildShareMessage(store.storeName, store.address, mapsOpenUrl) : ''),
+    [store.storeName, store.address, mapsOpenUrl]
+  );
 
-    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ title: `${store.storeName} – Location`, text });
-        return;
-      } catch (err) {
-        if ((err as Error)?.name === 'AbortError') return;
-      }
-    }
-
-    // Fallback: copy both HTML ("Click Here" hyperlink for Gmail) and plain text (inline URL for WhatsApp/SMS).
+  const copyShareMessage = async () => {
+    if (!mapsOpenUrl || !shareText) return false;
     let copied = false;
     if (typeof navigator !== 'undefined' && navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
       try {
-        const html = buildShareHtml(mapsOpenUrl);
+        const html = buildShareHtml(store.storeName, store.address, mapsOpenUrl);
         await navigator.clipboard.write([
           new ClipboardItem({
             'text/html': new Blob([html], { type: 'text/html' }),
-            'text/plain': new Blob([text], { type: 'text/plain' }),
+            'text/plain': new Blob([shareText], { type: 'text/plain' }),
           }),
         ]);
         copied = true;
@@ -159,15 +160,31 @@ export const StoreCard: React.FC<StoreCardProps> = ({ result, isSelected, onSele
         copied = false;
       }
     }
-
     if (!copied) {
-      const res = await copyToClipboard(text);
+      const res = await copyToClipboard(shareText);
       copied = res.ok;
     }
-
     if (copied) {
       setShareCopied(true);
-      setTimeout(() => setShareCopied(false), 2500);
+      setTimeout(() => setShareCopied(false), 3000);
+    }
+    return copied;
+  };
+
+  const handleShareLocation = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    if (!mapsOpenUrl || !shareText) return;
+
+    // Show quick-share options (WhatsApp, WhatsApp Web, Gmail, etc.) and copy immediately.
+    setShowShareMenu(true);
+    void copyShareMessage();
+
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: `${store.storeName} – Location`, text: shareText });
+      } catch {
+        /* user dismissed native share sheet or browser blocked; quick-share prompt remains visible */
+      }
     }
   };
 
@@ -381,19 +398,81 @@ export const StoreCard: React.FC<StoreCardProps> = ({ result, isSelected, onSele
           </a>
         )}
 
-        {/* Share Store Location (Maps) */}
+        {/* Share Store Location */}
         {mapsOpenUrl && (
           <button
             type="button"
             onClick={handleShareLocation}
+            aria-expanded={showShareMenu}
             className="btn-maps"
-            title={shareCopied ? 'Location message copied' : 'Share store location'}
+            title={shareCopied ? 'Copied to clipboard' : 'Copy & share store location'}
           >
             <ExternalLink className="w-4 h-4" />
             <span className="hidden sm:inline text-[13px]">{shareCopied ? 'Copied!' : 'Share Location'}</span>
           </button>
         )}
       </div>
+      {showShareMenu && mapsOpenUrl && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+          className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-200/80 bg-blue-50/70 px-3 py-2 text-xs dark:border-blue-900/50 dark:bg-blue-950/30"
+        >
+          <span className="font-semibold text-gray-700 dark:text-gray-200">
+            {shareCopied ? 'Copied! Share via:' : 'Share via:'}
+          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 font-semibold text-white hover:bg-emerald-700 no-underline"
+              style={{ textDecoration: 'none' }}
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              WhatsApp
+            </a>
+            <a
+              href={`https://web.whatsapp.com/send?text=${encodeURIComponent(shareText)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-2.5 py-1 font-semibold text-white hover:bg-emerald-800 no-underline"
+              style={{ textDecoration: 'none' }}
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              WhatsApp Web
+            </a>
+            <a
+              href={`https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(`${store.storeName} – Store Location`)}&body=${encodeURIComponent(shareText)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-semibold text-gray-800 border border-gray-200 hover:bg-gray-100 dark:bg-zinc-800 dark:text-gray-100 dark:border-zinc-700 no-underline"
+              style={{ textDecoration: 'none' }}
+            >
+              <Mail className="h-3.5 w-3.5" />
+              Gmail
+            </a>
+            {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+              <button
+                type="button"
+                onClick={() => void navigator.share({ title: `${store.storeName} – Location`, text: shareText }).catch(() => {})}
+                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-semibold text-gray-800 border border-gray-200 hover:bg-gray-100 dark:bg-zinc-800 dark:text-gray-100 dark:border-zinc-700"
+              >
+                <Share2 className="h-3.5 w-3.5" />
+                More apps
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowShareMenu(false)}
+              aria-label="Close share options"
+              className="rounded-lg p-1 text-gray-500 hover:bg-white/70 dark:text-gray-400 dark:hover:bg-zinc-800"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
       <PassToStore posCode={store.posCode} storeName={store.storeName} category={store.category} />
       {showStock && (
         <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>

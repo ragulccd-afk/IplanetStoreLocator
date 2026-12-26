@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, ArrowLeft, Loader2, RefreshCw } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ExternalLink, Loader2, RefreshCw } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 
 const LOAD_TIMEOUT_MS = 20000;
@@ -15,6 +15,8 @@ interface EmbeddedPortalProps {
   iconTintClass?: string;
   /** Shown immediately if the target server is known to block iframe embedding. */
   blockedReason?: string;
+  /** Optional iframe Permissions Policy `allow` attribute. */
+  allow?: string;
 }
 
 /**
@@ -29,6 +31,7 @@ export function EmbeddedPortal({
   icon,
   iconTintClass = 'bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400',
   blockedReason,
+  allow = 'clipboard-read; clipboard-write',
 }: EmbeddedPortalProps) {
   const router = useRouter();
   const [reloadKey, setReloadKey] = useState(0);
@@ -121,16 +124,28 @@ export function EmbeddedPortal({
                 <h2 className="text-base font-extrabold text-gray-950 dark:text-white">Unable to load {title}</h2>
                 <p className="text-xs leading-relaxed text-gray-600 dark:text-gray-300">{error}</p>
               </div>
-              {!blockedReason && (
-                <button
-                  type="button"
-                  onClick={handleReload}
-                  className="mt-1 inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition"
+              <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition no-underline"
+                  style={{ textDecoration: 'none' }}
                 >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  Try again
-                </button>
-              )}
+                  Open {title} in New Tab
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+                {!blockedReason && (
+                  <button
+                    type="button"
+                    onClick={handleReload}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-100 dark:bg-zinc-800 px-4 py-2 text-xs font-bold text-gray-800 dark:text-gray-100 hover:bg-gray-200 dark:hover:bg-zinc-700 transition"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    Try again
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <iframe
@@ -138,7 +153,7 @@ export function EmbeddedPortal({
               src={url}
               title={`iPlanet ${title}`}
               className="w-full flex-1 min-h-[calc(100vh-10.5rem)] border-0 bg-white"
-              allow="clipboard-read; clipboard-write"
+              allow={allow}
               onLoad={() => {
                 setLoading(false);
                 setError(null);

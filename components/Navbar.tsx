@@ -2,13 +2,13 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { Settings, LogOut, Home, Calculator, ExternalLink, TrendingUp } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Settings, LogOut, Home, Calculator, ExternalLink, Sparkles, PhoneCall } from 'lucide-react';
 import { CalculatorModal } from '@/components/CalculatorModal';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { PalettePicker } from '@/components/PalettePicker';
 import { BrandRibbon } from '@/components/BrandMark';
-import { canAccess } from '@/lib/access';
+import { useMcubeActive } from '@/components/McubeDialerHost';
 import { resetCurrentUser, useCurrentUser } from '@/lib/useCurrentUser';
 
 const QUICK_LINKS: { label: string; href: string; internal?: boolean }[] = [
@@ -23,30 +23,12 @@ const BAR_BTN =
 
 export const Navbar: React.FC = () => {
   const router = useRouter();
+  const pathname = usePathname();
+  const mcubeActive = useMcubeActive();
   const [scrolled, setScrolled] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [calcOpen, setCalcOpen] = useState(false);
   const { user } = useCurrentUser();
-  const [marketAllowed, setMarketAllowed] = useState(false);
-
-  useEffect(() => {
-    if (!user || !canAccess(user.role, '/market')) {
-      setMarketAllowed(false);
-      return;
-    }
-    if (user.role === 'ADMIN') {
-      setMarketAllowed(true);
-      return;
-    }
-    let cancelled = false;
-    fetch('/api/market/access')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => !cancelled && setMarketAllowed(Boolean(d?.allowed)))
-      .catch(() => !cancelled && setMarketAllowed(false));
-    return () => {
-      cancelled = true;
-    };
-  }, [user]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -101,14 +83,23 @@ export const Navbar: React.FC = () => {
           )}
         </nav>
 
-        {/* Right: calculator, market price, links, one aligned group */}
+        {/* Right: AI assistant, calculator, links, one aligned group */}
         <div className="flex items-center gap-2">
-          {marketAllowed && (
-            <Link href="/market" className={BAR_BTN} title="Market Price & Offers">
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Market Price</span>
+          {(user?.role === 'ADMIN' || user?.role === 'SALES') && mcubeActive && pathname !== '/mcube-dialer' && (
+            <Link
+              href="/mcube-dialer"
+              title="Go to Mcube Dialer"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition-all duration-150 whitespace-nowrap"
+            >
+              <PhoneCall className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Go to Dialer</span>
             </Link>
           )}
+
+          <Link href="/ai-assistant" className={BAR_BTN} title="CEC Connect AI Assistant">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">AI</span>
+          </Link>
 
           <button type="button" onClick={() => setCalcOpen(true)} className={BAR_BTN} aria-haspopup="dialog" aria-label="Calculator" title="Calculator">
             <Calculator className="w-3.5 h-3.5" />

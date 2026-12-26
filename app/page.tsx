@@ -4,9 +4,10 @@ import { BrandRibbon } from '@/components/BrandMark';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Building2, KeyRound, LogOut, MapPin, MessageCircle, Package, Receipt, Settings, ShoppingBag, Tag, Users, Wrench, type LucideIcon, Bot, NotebookPen, Share2, Inbox, TrendingDown } from 'lucide-react';
+import { ArrowRight, Building2, KeyRound, LogOut, MapPin, MessageCircle, Package, PhoneCall, Receipt, Settings, ShoppingBag, Tag, Users, Wrench, type LucideIcon, Bot, NotebookPen, Share2, Inbox, TrendingDown } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { PalettePicker } from '@/components/PalettePicker';
+import { useMcubeActive } from '@/components/McubeDialerHost';
 import { useCurrentUser, resetCurrentUser } from '@/lib/useCurrentUser';
 import { ROLE_LABEL, type Role } from '@/lib/access';
 
@@ -60,6 +61,14 @@ const TOOLS: Destination[] = [
     title: 'ECOM',
     description: 'Shopify Admin Orders (admin.shopify.com) embedded view inside CEC Connect.',
     Icon: ShoppingBag,
+    tint: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400',
+  },
+  {
+    roles: ['ADMIN', 'SALES'],
+    href: '/mcube-dialer',
+    title: 'Mcube Dialer',
+    description: 'Open and operate Mcube Dialer (app.mcube.com) directly inside CEC Connect.',
+    Icon: PhoneCall,
     tint: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400',
   },
   {
@@ -229,6 +238,7 @@ function DestinationCard({ d, large = false }: { d: Destination; large?: boolean
 
 export default function HomePage() {
   const router = useRouter();
+  const mcubeActive = useMcubeActive();
   const [loggingOut, setLoggingOut] = useState(false);
 
   const { user, loading } = useCurrentUser();
@@ -260,6 +270,16 @@ export default function HomePage() {
           </div>
           </div>
           <div className="flex items-center gap-2">
+            {(user?.role === 'ADMIN' || user?.role === 'SALES') && mcubeActive && (
+              <Link
+                href="/mcube-dialer"
+                title="Go to Mcube Dialer"
+                className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition whitespace-nowrap"
+              >
+                <PhoneCall className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Go to Dialer</span>
+              </Link>
+            )}
             {user && (
               <Link
                 href="/account"

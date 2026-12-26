@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { DEFAULT_PALETTE, PALETTE_KEY, PALETTES, USER_PALETTE_KEY } from '@/lib/palettes';
 import { DoomsdaySpellOverlay } from '@/components/DoomsdaySpellOverlay';
 import { DoomsdayThunderBackdrop } from '@/components/DoomsdayThunderBackdrop';
+import { McubeDialerHost } from '@/components/McubeDialerHost';
 
 type Theme = 'light' | 'dark';
 const VALID_PALETTES = new Set(PALETTES.map((p) => p.id));
@@ -102,6 +103,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>
       <DoomsdayThunderBackdrop />
       {children}
+      <McubeDialerHost />
       <DoomsdaySpellOverlay />
     </ThemeContext.Provider>
   );
