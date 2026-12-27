@@ -4,7 +4,7 @@ import { BrandRibbon } from '@/components/BrandMark';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Building2, KeyRound, LogOut, MapPin, MessageCircle, Package, PhoneCall, Receipt, Settings, ShoppingBag, Tag, Users, Wrench, type LucideIcon, Bot, NotebookPen, Share2, Inbox, TrendingDown } from 'lucide-react';
+import { ArrowRight, Building2, ClipboardList, KeyRound, LogOut, MapPin, MessageCircle, Package, PhoneCall, Receipt, Settings, ShoppingBag, Tag, Users, Wrench, type LucideIcon, Bot, NotebookPen, Share2, Inbox, TrendingDown } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { PalettePicker } from '@/components/PalettePicker';
 import { useMcubeActive } from '@/components/McubeDialerHost';
@@ -123,7 +123,7 @@ const TOOLS: Destination[] = [
     roles: ['ADMIN', 'SALES'],
     href: '/billing-notes',
     title: 'Billing notes',
-    description: 'Note customers who were billed on a different phone number from the one you spoke to, so billing can match the sale.',
+    description: 'Note customers billed on another number, and check or download Mcube Dialer dispositions & network issues.',
     Icon: NotebookPen,
     tint: 'bg-orange-50 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400',
   },

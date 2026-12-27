@@ -38,6 +38,7 @@ const SALES_ALLOWED: Rule[] = [
   { path: '/apple-in' },
   { path: '/ai-assistant' },
   { path: '/mcube-dialer' },
+  { path: '/dispositions' },
   { path: '/account' },
   // APIs: identity and sign-out
   { path: '/api/me' },
@@ -58,6 +59,9 @@ const SALES_ALLOWED: Rule[] = [
   // APIs: billing notes (a rep sees and edits only their own; the routes enforce that; deleting is admin only)
   { path: '/api/billing-notes', methods: ['GET', 'POST'] },
   { path: '/api/billing-notes/export' },
+  // APIs: call dispositions & network issues logged from Mcube Dialer
+  { path: '/api/dispositions', methods: ['GET', 'POST'] },
+  { path: '/api/dispositions/export' },
   { path: /^\/api\/billing-notes\/[^/]+$/, methods: ['PATCH'] },
   // APIs: passing a lead and reading their own history
   { path: '/api/leads', methods: ['POST'] },

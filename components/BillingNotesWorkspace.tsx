@@ -3,7 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle, Download, Home, Loader2, NotebookPen, Pencil, Phone, Plus, Search, Trash2, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle, ClipboardList, Download, Home, Loader2, NotebookPen, Pencil, Phone, Plus, Search, Trash2, X } from 'lucide-react';
+import { DispositionsPanel } from '@/components/DispositionsPanel';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useCurrentUser } from '@/lib/useCurrentUser';
 import { formatDay } from '@/lib/offers/dates';
@@ -74,6 +75,7 @@ const toForm = (n: Note): Form => ({
 export function BillingNotesWorkspace({ embedded = false }: { embedded?: boolean }) {
   const { user } = useCurrentUser();
   const isAdmin = user?.role === 'ADMIN';
+  const [section, setSection] = useState<'notes' | 'dispositions'>('notes');
   const [data, setData] = useState<Listing | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<{ text: string; missing: boolean } | null>(null);
@@ -254,6 +256,37 @@ export function BillingNotesWorkspace({ embedded = false }: { embedded?: boolean
       )}
 
       <main className={`w-full space-y-4 ${embedded ? 'p-4 sm:p-5' : 'px-4 py-6 sm:px-6 lg:px-8 2xl:px-12'}`}>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSection('notes')}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+              section === 'notes'
+                ? 'border-blue-600 bg-blue-600 text-white shadow-sm'
+                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-white/10 dark:bg-pal-card-dark dark:text-gray-200'
+            }`}
+          >
+            <NotebookPen className="h-3.5 w-3.5" />
+            Billing Notes
+          </button>
+          <button
+            type="button"
+            onClick={() => setSection('dispositions')}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+              section === 'dispositions'
+                ? 'border-amber-600 bg-amber-600 text-white shadow-sm'
+                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-white/10 dark:bg-pal-card-dark dark:text-gray-200'
+            }`}
+          >
+            <ClipboardList className="h-3.5 w-3.5" />
+            Disposition & Network Issues
+          </button>
+        </div>
+
+        {section === 'dispositions' ? (
+          <DispositionsPanel />
+        ) : (
+          <>
         <section className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-gray-200/80 bg-white p-5 dark:border-white/10 dark:bg-pal-card-dark">
           <div className="space-y-1">
             <h2 className="text-base font-bold text-gray-900 dark:text-white">Customers billed on a different number</h2>
@@ -374,6 +407,8 @@ export function BillingNotesWorkspace({ embedded = false }: { embedded?: boolean
             </div>
           </>
         ) : null}
+          </>
+        )}
       </main>
 
       <datalist id="bn-stores">{stores.map((s) => <option key={s.posCode} value={s.posCode}>{s.storeName}</option>)}</datalist>

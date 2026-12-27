@@ -582,3 +582,24 @@ model AppSetting {
 
   @@map("app_settings")
 }
+
+/// Call disposition & network issue notes logged quickly from the Mcube Dialer DIS popover.
+model CallDisposition {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now()) @map("created_at")
+  cxName          String   @map("cx_name")
+  mobileNumber    String   @map("mobile_number")
+  altMobileNumber String?  @map("alt_mobile_number")
+  storeCode       String?  @map("store_code")
+  model           String?  @map("model")
+  requirement    String
+  issueType      String   @default("DISPOSITION") @map("issue_type")
+  networkQuality String?  @map("network_quality")
+  networkInfo    String?  @map("network_info")
+  agentName      String   @map("agent_name")
+  createdById    String?  @map("created_by_id")
+
+  @@index([createdAt])
+  @@index([createdById])
+  @@map("call_dispositions")
+}
