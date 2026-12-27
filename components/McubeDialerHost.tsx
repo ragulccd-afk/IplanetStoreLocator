@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { useCurrentUser } from '@/lib/useCurrentUser';
@@ -146,6 +146,46 @@ export function McubeDialerHost() {
   useEffect(() => {
     (window as McubeWindow).__iplanetMcubeActive = hasActivated;
     window.dispatchEvent(new CustomEvent(MCUBE_ACTIVE_EVENT, { detail: { active: hasActivated } }));
+  }, [hasActivated]);
+
+  // Auto-reload the Mcube iframe once each evening at 9:15 PM IST if left open from earlier in the day.
+  const autoReloadedDateRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!hasActivated) {
+      autoReloadedDateRef.current = null;
+      return;
+    }
+
+    const getIstNow = () => {
+      const now = new Date();
+      const istDate = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).formatToParts(now);
+      const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? '0');
+      const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? '0');
+      return { istDate, minutesOfDay: hour * 60 + minute };
+    };
+
+    const initial = getIstNow();
+    if (initial.minutesOfDay >= 21 * 60 + 15) {
+      // Opened after 9:15 PM IST — mark today handled so we don't immediately reload a fresh open.
+      autoReloadedDateRef.current = initial.istDate;
+    }
+
+    const check = () => {
+      const { istDate, minutesOfDay } = getIstNow();
+      if (minutesOfDay >= 21 * 60 + 15 && autoReloadedDateRef.current !== istDate) {
+        autoReloadedDateRef.current = istDate;
+        setReloadKey((k) => k + 1);
+      }
+    };
+
+    const timer = setInterval(check, 30000);
+    return () => clearInterval(timer);
   }, [hasActivated]);
 
   if (!hasActivated) return null;
