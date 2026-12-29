@@ -39,6 +39,7 @@ const SALES_ALLOWED: Rule[] = [
   { path: '/ai-assistant' },
   { path: '/mcube-dialer' },
   { path: '/analytics-stock' },
+  { path: '/ac-plus' },
   { path: '/dispositions' },
   { path: '/account' },
   // APIs: identity and sign-out
