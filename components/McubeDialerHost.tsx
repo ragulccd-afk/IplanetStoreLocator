@@ -110,7 +110,15 @@ export function McubeDialerHost() {
       const detail = (e as CustomEvent<{ view?: 'dialer' | 'locator' | 'billing' }>).detail;
       if (detail?.view) setSubView(detail.view);
     };
-    const onReload = () => setReloadKey((k) => k + 1);
+    const onReload = (e: Event) => {
+      const hard = (e as CustomEvent<{ hard?: boolean }>).detail?.hard;
+      if (hard) {
+        setReloadKey((k) => k + 1);
+      } else {
+        // Soft refresh: re-align the persistent Mcube slot without remounting or resetting to #/login.
+        measureSlot();
+      }
+    };
 
     window.addEventListener(MCUBE_STATE_EVENT, onState);
     window.addEventListener(MCUBE_RELOAD_EVENT, onReload);
@@ -118,7 +126,7 @@ export function McubeDialerHost() {
       window.removeEventListener(MCUBE_STATE_EVENT, onState);
       window.removeEventListener(MCUBE_RELOAD_EVENT, onReload);
     };
-  }, []);
+  }, [measureSlot]);
 
   useEffect(() => {
     if (!hasActivated) return;

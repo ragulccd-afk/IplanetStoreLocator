@@ -79,6 +79,7 @@ function useCallNetworkStatus(): NetStatus {
     const onNetChange = () => void measure();
     window.addEventListener('online', onNetChange);
     window.addEventListener('offline', onNetChange);
+    window.addEventListener('iplanet-mcube-net-refresh', onNetChange);
     conn?.addEventListener?.('change', onNetChange);
 
     return () => {
@@ -86,6 +87,7 @@ function useCallNetworkStatus(): NetStatus {
       clearInterval(timer);
       window.removeEventListener('online', onNetChange);
       window.removeEventListener('offline', onNetChange);
+      window.removeEventListener('iplanet-mcube-net-refresh', onNetChange);
       conn?.removeEventListener?.('change', onNetChange);
     };
   }, []);
@@ -98,6 +100,7 @@ export default function McubeDialerPage() {
   const [view, setView] = useState<'dialer' | 'locator'>('dialer');
   const [locatorOpened, setLocatorOpened] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [lowNetDismissed, setLowNetDismissed] = useState(false);
   const [disOpen, setDisOpen] = useState(false);
   const [cxName, setCxName] = useState('');
@@ -319,11 +322,18 @@ export default function McubeDialerPage() {
             {view === 'dialer' && (
               <button
                 type="button"
-                onClick={() => window.dispatchEvent(new CustomEvent(MCUBE_RELOAD_EVENT))}
+                title="Refresh CEC Connect page & network status (keeps Mcube logged in)"
+                onClick={() => {
+                  setRefreshing(true);
+                  window.dispatchEvent(new CustomEvent(MCUBE_RELOAD_EVENT));
+                  window.dispatchEvent(new Event('iplanet-mcube-net-refresh'));
+                  router.refresh();
+                  setTimeout(() => setRefreshing(false), 700);
+                }}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 dark:border-zinc-700 bg-gray-100 dark:bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-zinc-700 transition"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-                Reload
+                <RefreshCw className={`h-3.5 w-3.5 ${loading || refreshing ? 'animate-spin text-blue-600' : ''}`} />
+                {refreshing ? 'Refreshed' : 'Reload'}
               </button>
             )}
           </div>
