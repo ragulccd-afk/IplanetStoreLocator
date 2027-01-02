@@ -2,9 +2,10 @@
 
 import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, CheckCircle2, Info, Search, ShieldCheck, ShieldPlus, Smartphone } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Info, Package, Search, ShieldCheck, ShieldPlus, Smartphone } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import {
+  MICROSOFT_PLANS,
   PLAN_CATEGORIES,
   PROTECTION_PLANS,
   type PlanBrand,
@@ -70,21 +71,21 @@ export default function AcPlusPage() {
             </span>
             <div>
               <h1 className="text-base font-extrabold tracking-tight text-gray-950 dark:text-white">
-                AC+ &amp; Protect+ Plans
+                AC+, Protect+ &amp; Microsoft
               </h1>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                Choose AppleCare+ or Protect+, select a device, and view India 2026 pricing &amp; plans
+                Choose AppleCare+, Protect+, or Microsoft 365 / Office 2024 plans &amp; pricing
               </p>
             </div>
           </div>
         </div>
 
-        {/* Step 1: Choose AppleCare+ or Protect+ */}
+        {/* Step 1: Choose AppleCare+, Protect+, or Microsoft */}
         <section className="space-y-2">
           <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-            1. Choose Protection Plan
+            1. Choose Plan / Package
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <button
               type="button"
               onClick={() => handleSelectBrand('APPLECARE_PLUS')}
@@ -150,9 +151,80 @@ export default function AcPlusPage() {
                 </p>
               </div>
             </button>
+
+            <button
+              type="button"
+              onClick={() => handleSelectBrand('MICROSOFT')}
+              className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition ${
+                brand === 'MICROSOFT'
+                  ? 'border-indigo-600 bg-indigo-50/90 dark:bg-indigo-950/40 shadow-sm ring-2 ring-indigo-500/20'
+                  : 'border-gray-200 dark:border-zinc-800 bg-white dark:bg-pal-card-dark hover:border-indigo-300'
+              }`}
+            >
+              <span
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                  brand === 'MICROSOFT'
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400'
+                }`}
+              >
+                <Package className="h-5 w-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-extrabold text-gray-950 dark:text-white">
+                    Microsoft
+                  </span>
+                  {brand === 'MICROSOFT' && (
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+                  )}
+                </div>
+                <p className="mt-0.5 text-xs text-gray-600 dark:text-gray-300">
+                  Microsoft 365 Personal, Family, Business Standard &amp; Office Home 2024
+                </p>
+              </div>
+            </button>
           </div>
         </section>
 
+        {brand === 'MICROSOFT' ? (
+          <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {MICROSOFT_PLANS.map((ms) => (
+              <div
+                key={ms.id}
+                className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-pal-card-dark p-5 shadow-sm flex flex-col justify-between space-y-3"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                        SKU: {ms.sku} · {ms.billing}
+                      </span>
+                      <h2 className="mt-0.5 text-base font-extrabold text-gray-950 dark:text-white">
+                        {ms.name}
+                      </h2>
+                    </div>
+                    <span className="shrink-0 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 px-3 py-1.5 text-sm font-extrabold text-indigo-700 dark:text-indigo-300">
+                      ₹{ms.priceInr.toLocaleString('en-IN')}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5 rounded-xl bg-gray-50 dark:bg-zinc-900/70 p-3 text-xs text-gray-700 dark:text-gray-300">
+                    <p><strong>Users &amp; Devices:</strong> {ms.usersDevices}</p>
+                    <p><strong>Included Apps:</strong> {ms.apps}</p>
+                    <p><strong>Cloud Storage:</strong> {ms.cloudStorage}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2 text-[11px] text-gray-600 dark:text-gray-400">
+                  <Info className="h-3.5 w-3.5 shrink-0 text-indigo-500 mt-0.5" />
+                  <span>{ms.highlights}</span>
+                </div>
+              </div>
+            ))}
+          </section>
+        ) : (
+          <>
         {/* Step 2: Device Selection */}
         <section className="rounded-2xl border border-black/8 dark:border-white/10 bg-white/95 dark:bg-pal-card-dark p-4 shadow-sm space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -344,6 +416,8 @@ export default function AcPlusPage() {
               </button>
             </div>
           </section>
+        )}
+          </>
         )}
       </main>
     </div>

@@ -7,6 +7,7 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { formatUpdated } from '@/components/offers/OfferShell';
 import { formatDay } from '@/lib/offers/dates';
 import { OffersManager } from '@/components/offers/OffersManager';
+import { CurrentSegmentOffers } from '@/components/offers/CurrentSegmentOffers';
 
 interface Tally {
   total: number;
@@ -177,6 +178,9 @@ export default function OffersAdminPage() {
             </>
           )}
         </section>
+
+        {/* Current Segment — fast model-based offer editor */}
+        <CurrentSegmentOffers onChanged={loadStatus} />
 
         {/* View and edit */}
         <OffersManager onChanged={loadStatus} />

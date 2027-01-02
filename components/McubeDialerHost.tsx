@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { useCurrentUser } from '@/lib/useCurrentUser';
 
-const MCUBE_URL = 'https://app.mcube.com/#/login';
+const MCUBE_URL = 'https://app.mcube.com/';
 const LOAD_TIMEOUT_MS = 20000;
 
 export interface DialerRect {
@@ -115,7 +115,7 @@ export function McubeDialerHost() {
       if (hard) {
         setReloadKey((k) => k + 1);
       } else {
-        // Soft refresh: re-align the persistent Mcube slot without remounting or resetting to #/login.
+        // Keep the Mcube iframe mounted so Mcube's in-memory SPA session is never logged out.
         measureSlot();
       }
     };

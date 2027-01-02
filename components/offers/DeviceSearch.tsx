@@ -4,6 +4,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { createPortal } from 'react-dom';
 import { Search, X } from 'lucide-react';
 import { SelectedDevice, useOffers } from '@/components/offers/OffersContext';
+import { formatDeviceMrp } from '@/lib/offers/mrpLookup';
 
 interface ProductLite {
   sku: string;
@@ -167,21 +168,27 @@ export function DeviceSearch() {
         >
           {loadError && <li className="px-4 py-3 text-sm text-red-600">The device list couldn’t be loaded.</li>}
           {!loadError && shown.length === 0 && <li className="px-4 py-3 text-sm text-gray-500">No device matches “{query}”.</li>}
-          {shown.map((p, i) => (
-            <li
-              key={p.sku}
-              id={`device-opt-${p.sku}`}
-              role="option"
-              aria-selected={device?.sku === p.sku}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => choose(p)}
-              onMouseEnter={() => setActive(i)}
-              className={`flex cursor-pointer items-center justify-between gap-3 px-4 py-2 ${i === active ? 'bg-blue-50 dark:bg-blue-950/30' : ''}`}
-            >
-              <span className="min-w-0 truncate text-sm font-semibold text-gray-900 dark:text-white">{deviceLabel(p)}</span>
-              <span className="shrink-0 text-[11px] font-semibold text-gray-400">{p.category}</span>
-            </li>
-          ))}
+          {shown.map((p, i) => {
+            const mrp = formatDeviceMrp(p.name);
+            return (
+              <li
+                key={p.sku}
+                id={`device-opt-${p.sku}`}
+                role="option"
+                aria-selected={device?.sku === p.sku}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => choose(p)}
+                onMouseEnter={() => setActive(i)}
+                className={`flex cursor-pointer items-center justify-between gap-3 px-4 py-2 ${i === active ? 'bg-blue-50 dark:bg-blue-950/30' : ''}`}
+              >
+                <span className="min-w-0 truncate text-sm font-semibold text-gray-900 dark:text-white">{deviceLabel(p)}</span>
+                <span className="flex shrink-0 items-center gap-2">
+                  {mrp && <span className="rounded-md bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">{mrp}</span>}
+                  <span className="text-[11px] font-semibold text-gray-400">{p.category}</span>
+                </span>
+              </li>
+            );
+          })}
           {shown.length > 0 && <li className="border-t border-gray-100 px-4 py-1.5 text-[11px] text-gray-400 dark:border-white/10">{shown.length} matching {shown.length === 1 ? 'device' : 'devices'}</li>}
         </ul>,
         document.body
@@ -189,8 +196,14 @@ export function DeviceSearch() {
 
       {device && (
         <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-gray-100/80 px-3 py-2 dark:bg-zinc-800/70">
-          <span className="min-w-0 text-xs text-gray-500 dark:text-gray-400">
-            Showing offers for <strong className="font-bold text-gray-900 dark:text-white">{deviceLabel(device)}</strong>
+          <span className="min-w-0 flex flex-wrap items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+            <span>Showing offers for</span>
+            <strong className="font-bold text-gray-900 dark:text-white">{deviceLabel(device)}</strong>
+            {formatDeviceMrp(device.name) && (
+              <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-extrabold text-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
+                {formatDeviceMrp(device.name)}
+              </span>
+            )}
           </span>
           <button type="button" onClick={() => selectDevice(null)} aria-label="Clear selected device" className="shrink-0 rounded-md p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 dark:hover:bg-zinc-700">
             <X className="h-3.5 w-3.5" />

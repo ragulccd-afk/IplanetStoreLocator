@@ -1,5 +1,64 @@
 export type PlanCategory = 'iPhone' | 'Mac' | 'iPad' | 'Watch & Audio' | 'Home';
-export type PlanBrand = 'APPLECARE_PLUS' | 'PROTECT_PLUS';
+export type PlanBrand = 'APPLECARE_PLUS' | 'PROTECT_PLUS' | 'MICROSOFT';
+
+export interface MicrosoftPlanItem {
+  id: string;
+  sku: string;
+  name: string;
+  priceInr: number;
+  billing: string;
+  usersDevices: string;
+  apps: string;
+  cloudStorage: string;
+  highlights: string;
+}
+
+export const MICROSOFT_PLANS: readonly MicrosoftPlanItem[] = [
+  {
+    id: 'ms-365-personal',
+    sku: '505164407054',
+    name: 'Microsoft 365 Personal (12-Month Subscription)',
+    priceInr: 6899,
+    billing: '12 Months Subscription',
+    usersDevices: '1 person · up to 5 devices at once (Mac, iPad, iPhone, PC)',
+    apps: 'Word, Excel, PowerPoint, Outlook, OneNote, Microsoft Defender',
+    cloudStorage: '1 TB OneDrive cloud storage',
+    highlights: 'Best for individual Mac/iPad users; includes Copilot AI & ransomware protection.',
+  },
+  {
+    id: 'ms-365-family',
+    sku: '505164407415',
+    name: 'Microsoft 365 Family',
+    priceInr: 8199,
+    billing: '12 Months Subscription',
+    usersDevices: 'Up to 6 people · up to 5 devices each (Mac, iPad, iPhone, PC)',
+    apps: 'Word, Excel, PowerPoint, Outlook, OneNote, Microsoft Defender, Family Safety',
+    cloudStorage: '6 TB total OneDrive (1 TB per person)',
+    highlights: 'Best value for families or multiple users; includes parental controls & shared cloud.',
+  },
+  {
+    id: 'ms-365-business-standard',
+    sku: '505164407271',
+    name: 'Microsoft 365 Business Standard',
+    priceInr: 9299,
+    billing: '12 Months Subscription',
+    usersDevices: '1 user · commercial/business use on Mac, PC, tablet & phone',
+    apps: 'Desktop & web Word, Excel, PowerPoint, Outlook, Teams, SharePoint, Exchange',
+    cloudStorage: '1 TB OneDrive for Business + custom business email',
+    highlights: 'Built for business customers needing Teams meetings, custom domain email & GST/commercial licensing.',
+  },
+  {
+    id: 'ms-office-home-2024',
+    sku: '505164416525',
+    name: 'Microsoft Office Home 2024',
+    priceInr: 10999,
+    billing: 'One-Time Lifetime Purchase',
+    usersDevices: '1 Mac or PC (single device license)',
+    apps: 'Classic 2024 versions of Word, Excel, PowerPoint, OneNote',
+    cloudStorage: 'Not included (local install only; no Outlook)',
+    highlights: 'No annual renewal — ideal for customers who want permanent Word/Excel/PowerPoint on 1 Mac.',
+  },
+];
 
 export interface ProtectionPlanItem {
   id: string;

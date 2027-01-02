@@ -12,9 +12,10 @@ import { useMcubeActive } from '@/components/McubeDialerHost';
 import { resetCurrentUser, useCurrentUser } from '@/lib/useCurrentUser';
 
 const QUICK_LINKS: { label: string; href: string; internal?: boolean }[] = [
-  { label: 'AC+', href: '/ac-plus', internal: true },
+  { label: 'AC+ & MS Office', href: '/ac-plus', internal: true },
   { label: 'Stock', href: '/analytics-stock', internal: true },
   { label: 'CRM', href: '/crm', internal: true },
+  { label: 'Exchange Value', href: '/exchange-value', internal: true },
   { label: 'iPlanet.One', href: 'https://iplanet.one/' },
   { label: 'Apple.In', href: 'https://www.apple.com/in/?cid-oas-in-domains-apple.in/' },
   { label: 'GSX', href: 'https://idmsa.apple.com/IDMSWebAuth/signin?appIdKey=56d0803270308d5042fac8647e21e41e5028903d62a009366450bb6b52a32bf3&rv=1&relayState=Lw==&language=GB-EN-' },

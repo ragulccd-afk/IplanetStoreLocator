@@ -17,24 +17,50 @@ function validity(o: { validFrom: string | null; validUntil: string | null }): s
   return null;
 }
 
-function isWithCashify(tradeIn: string | null): boolean {
+function isWithExchange(tradeIn: string | null): boolean {
   const t = (tradeIn ?? '').toLowerCase();
-  return t.includes('with cashify') && !t.includes('without');
+  return (t.includes('with cashify') || t.includes('with exchange')) && !t.includes('without');
 }
 
-function isWithoutCashify(tradeIn: string | null): boolean {
+function isWithoutExchange(tradeIn: string | null): boolean {
   const t = (tradeIn ?? '').toLowerCase();
-  return t.includes('without cashify') || t.includes('unconditional');
+  return t.includes('without cashify') || t.includes('without exchange') || t.includes('unconditional');
 }
 
-function OfferRow({ o, compact = false }: { o: StoreOfferData; compact?: boolean }) {
+function OfferRow({
+  o,
+  compact = false,
+  tone = 'neutral',
+}: {
+  o: StoreOfferData;
+  compact?: boolean;
+  tone?: 'without-exchange' | 'with-exchange' | 'neutral';
+}) {
   const value = storeValueLabel(o);
   const xmas = useOfferTheme() === 'Christmas';
-  const badge = xmas ? 'bg-[#fdebed] text-[#a30f26] dark:bg-[#4a1620] dark:text-[#ffc2c9]' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200';
-  const heading = compact ? (o.customer !== 'All Customers' ? o.customer : o.offerType) : o.tradeIn ?? o.offerType;
+  const badge = xmas
+    ? 'bg-[#fdebed] text-[#a30f26] dark:bg-[#4a1620] dark:text-[#ffc2c9]'
+    : tone === 'without-exchange'
+    ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200'
+    : tone === 'with-exchange'
+    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200'
+    : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200';
+  const boxCls =
+    tone === 'without-exchange'
+      ? 'border-blue-200/90 bg-blue-50/75 dark:border-blue-800/50 dark:bg-blue-950/30'
+      : tone === 'with-exchange'
+      ? 'border-emerald-200/90 bg-emerald-50/75 dark:border-emerald-800/50 dark:bg-emerald-950/30'
+      : 'border-gray-100 bg-white/90 dark:border-white/10 dark:bg-zinc-900/60';
+  const heading = compact
+    ? o.customer !== 'All Customers'
+      ? o.customer
+      : o.offerType
+    : (o.tradeIn ?? o.offerType)
+        .replace(/without cashify/i, 'Without Exchange')
+        .replace(/with cashify/i, 'With Exchange');
   if (compact) {
     return (
-      <li className="min-w-0 flex flex-col gap-1.5 rounded-2xl border border-gray-100 bg-white/90 p-3 dark:border-white/10 dark:bg-zinc-900/60">
+      <li className={`min-w-0 flex flex-col gap-1.5 rounded-2xl border p-3 ${boxCls}`}>
         {value && (
           <span className={`self-start rounded-lg px-2 py-1 text-xs font-extrabold leading-none ${badge}`}>
             {value}
@@ -49,7 +75,7 @@ function OfferRow({ o, compact = false }: { o: StoreOfferData; compact?: boolean
     );
   }
   return (
-    <li className="flex items-start gap-3 rounded-2xl border border-gray-100 bg-white/80 px-3.5 py-3 dark:border-white/10 dark:bg-zinc-900/50">
+    <li className={`flex items-start gap-3 rounded-2xl border px-3.5 py-3 ${boxCls}`}>
       {value && (
         <span className={`shrink-0 rounded-xl px-2.5 py-1.5 text-sm font-extrabold leading-tight ${badge}`}>{value}</span>
       )}
@@ -63,16 +89,21 @@ function OfferRow({ o, compact = false }: { o: StoreOfferData; compact?: boolean
 }
 
 function SplitTradeInGroup({ rows }: { rows: StoreOfferData[] }) {
-  const withoutRows = rows.filter((o) => isWithoutCashify(o.tradeIn));
-  const withRows = rows.filter((o) => isWithCashify(o.tradeIn));
-  const otherRows = rows.filter((o) => !isWithoutCashify(o.tradeIn) && !isWithCashify(o.tradeIn));
+  const withoutRows = rows.filter((o) => isWithoutExchange(o.tradeIn));
+  const withRows = rows.filter((o) => isWithExchange(o.tradeIn));
+  const otherRows = rows.filter((o) => !isWithoutExchange(o.tradeIn) && !isWithExchange(o.tradeIn));
 
   if (withoutRows.length === 0 || withRows.length === 0) {
     return (
       <ul className="space-y-2">
-        {rows.map((o) => (
-          <OfferRow key={o.offerId} o={o} />
-        ))}
+        {rows.map((o) => {
+          const tone = isWithoutExchange(o.tradeIn)
+            ? 'without-exchange'
+            : isWithExchange(o.tradeIn)
+            ? 'with-exchange'
+            : 'neutral';
+          return <OfferRow key={o.offerId} o={o} tone={tone} />;
+        })}
       </ul>
     );
   }
@@ -81,18 +112,18 @@ function SplitTradeInGroup({ rows }: { rows: StoreOfferData[] }) {
     <div className="space-y-2.5">
       <div className="grid grid-cols-2 gap-2">
         <div className="min-w-0 space-y-1.5">
-          <p className="px-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Without Cashify</p>
+          <p className="px-0.5 text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Without Exchange</p>
           <ul className="space-y-2">
             {withoutRows.map((o) => (
-              <OfferRow key={o.offerId} o={o} compact />
+              <OfferRow key={o.offerId} o={o} compact tone="without-exchange" />
             ))}
           </ul>
         </div>
         <div className="min-w-0 space-y-1.5">
-          <p className="px-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">With Cashify</p>
+          <p className="px-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">With Exchange</p>
           <ul className="space-y-2">
             {withRows.map((o) => (
-              <OfferRow key={o.offerId} o={o} compact />
+              <OfferRow key={o.offerId} o={o} compact tone="with-exchange" />
             ))}
           </ul>
         </div>

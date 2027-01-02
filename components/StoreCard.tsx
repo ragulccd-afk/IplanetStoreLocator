@@ -21,6 +21,7 @@ import {
   Package,
   Mail,
   Share2,
+  UserCheck,
   X,
 } from 'lucide-react';
 
@@ -332,9 +333,23 @@ export const StoreCard: React.FC<StoreCardProps> = ({ result, isSelected, onSele
             href={`tel:${store.phone}`}
             onClick={(e) => e.stopPropagation()}
             className="flex items-center gap-1.5 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+            title="Store / Google GMB Number"
           >
             <Phone className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500" />
             <span className="font-medium text-gray-700 dark:text-gray-300">{store.phone}</span>
+          </a>
+        )}
+        {store.storeManager && (
+          <a
+            href={`tel:${store.storeManager}`}
+            onClick={(e) => e.stopPropagation()}
+            className="flex items-center gap-1.5 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+            title="Store Manager Number"
+          >
+            <UserCheck className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" />
+            <span className="font-medium text-gray-700 dark:text-gray-300">
+              SM: {store.storeManager}
+            </span>
           </a>
         )}
       </div>
