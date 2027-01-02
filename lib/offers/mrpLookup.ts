@@ -4,6 +4,8 @@ export interface MrpEntry {
   variant: string;
   priceInr: number;
   startsAt?: boolean;
+  connectivity?: 'wifi' | 'cell';
+  screen?: '11' | '13';
 }
 
 export const APPLE_INDIA_MRP_LIST: readonly MrpEntry[] = [
@@ -29,21 +31,30 @@ export const APPLE_INDIA_MRP_LIST: readonly MrpEntry[] = [
   { segment: 'iPhone', model: 'iPhone 17e', variant: '512GB', priceInr: 104900 },
   { segment: 'iPhone', model: 'iPhone 16', variant: '128GB', priceInr: 89900 },
 
-  // iPad
-  { segment: 'iPad', model: 'iPad Pro', variant: '256GB', priceInr: 139900 },
-  { segment: 'iPad', model: 'iPad Pro', variant: '512GB', priceInr: 163900 },
-  { segment: 'iPad', model: 'iPad Pro', variant: '1TB', priceInr: 211900 },
-  { segment: 'iPad', model: 'iPad Pro', variant: '2TB', priceInr: 271900 },
-  { segment: 'iPad', model: 'iPad Air', variant: '128GB', priceInr: 89900 },
-  { segment: 'iPad', model: 'iPad Air', variant: '256GB', priceInr: 101900 },
-  { segment: 'iPad', model: 'iPad Air', variant: '512GB', priceInr: 125900 },
-  { segment: 'iPad', model: 'iPad Air', variant: '1TB', priceInr: 161900 },
-  { segment: 'iPad', model: 'iPad', variant: '128GB', priceInr: 49900 },
-  { segment: 'iPad', model: 'iPad', variant: '256GB', priceInr: 61900 },
-  { segment: 'iPad', model: 'iPad', variant: '512GB', priceInr: 85900 },
-  { segment: 'iPad', model: 'iPad mini', variant: '128GB', priceInr: 82900 },
-  { segment: 'iPad', model: 'iPad mini', variant: '256GB', priceInr: 106900 },
-  { segment: 'iPad', model: 'iPad mini', variant: '512GB', priceInr: 130900 },
+  // iPad (Wi-Fi entries strictly marked connectivity: 'wifi' so CELL models never show Wi-Fi prices)
+  { segment: 'iPad', model: 'iPad Pro', variant: '256GB', priceInr: 139900, connectivity: 'wifi', screen: '11' },
+  { segment: 'iPad', model: 'iPad Pro', variant: '512GB', priceInr: 163900, connectivity: 'wifi', screen: '11' },
+  { segment: 'iPad', model: 'iPad Pro', variant: '1TB', priceInr: 211900, connectivity: 'wifi', screen: '11' },
+  { segment: 'iPad', model: 'iPad Pro', variant: '2TB', priceInr: 271900, connectivity: 'wifi', screen: '11' },
+  { segment: 'iPad', model: 'iPad Pro', variant: '', priceInr: 139900, startsAt: true, connectivity: 'wifi', screen: '11' },
+  { segment: 'iPad', model: 'iPad Pro', variant: '', priceInr: 163900, startsAt: true, connectivity: 'cell', screen: '11' },
+  { segment: 'iPad', model: 'iPad Pro', variant: '', priceInr: 199900, startsAt: true, connectivity: 'cell', screen: '13' },
+
+  { segment: 'iPad', model: 'iPad Air', variant: '128GB', priceInr: 89900, connectivity: 'wifi', screen: '11' },
+  { segment: 'iPad', model: 'iPad Air', variant: '256GB', priceInr: 101900, connectivity: 'wifi', screen: '11' },
+  { segment: 'iPad', model: 'iPad Air', variant: '512GB', priceInr: 125900, connectivity: 'wifi', screen: '11' },
+  { segment: 'iPad', model: 'iPad Air', variant: '1TB', priceInr: 161900, connectivity: 'wifi', screen: '11' },
+  { segment: 'iPad', model: 'iPad Air', variant: '', priceInr: 89900, startsAt: true, connectivity: 'wifi', screen: '11' },
+
+  { segment: 'iPad', model: 'iPad', variant: '128GB', priceInr: 49900, connectivity: 'wifi' },
+  { segment: 'iPad', model: 'iPad', variant: '256GB', priceInr: 61900, connectivity: 'wifi' },
+  { segment: 'iPad', model: 'iPad', variant: '512GB', priceInr: 85900, connectivity: 'wifi' },
+  { segment: 'iPad', model: 'iPad', variant: '128GB', priceInr: 67900, connectivity: 'cell' },
+  { segment: 'iPad', model: 'iPad', variant: '', priceInr: 67900, startsAt: true, connectivity: 'cell' },
+
+  { segment: 'iPad', model: 'iPad mini', variant: '128GB', priceInr: 82900, connectivity: 'wifi' },
+  { segment: 'iPad', model: 'iPad mini', variant: '256GB', priceInr: 106900, connectivity: 'wifi' },
+  { segment: 'iPad', model: 'iPad mini', variant: '512GB', priceInr: 130900, connectivity: 'wifi' },
 
   // AirPods
   { segment: 'AirPods', model: 'AirPods 5', variant: 'Standard charging case', priceInr: 14900 },
@@ -99,8 +110,12 @@ function cleanText(s: string): string {
     .trim();
 }
 
-export function getDeviceMrpNumber(deviceName: string): number | null {
+function findBestMrpEntry(deviceName: string): MrpEntry | null {
   const hay = ` ${cleanText(deviceName)} `;
+  const isCell = hay.includes(' cell ') || hay.includes(' cellular ');
+  const isWifi = hay.includes(' wifi ') || hay.includes(' wi fi ');
+  const has13 = hay.includes(' 13 ');
+  const has11 = hay.includes(' 11 ');
   let best: { entry: MrpEntry; score: number } | null = null;
 
   for (const entry of APPLE_INDIA_MRP_LIST) {
@@ -114,7 +129,15 @@ export function getDeviceMrpNumber(deviceName: string): number | null {
     if (entry.model === 'HomePod' && hay.includes(' mini ')) continue;
     if (entry.model === 'Studio Display' && hay.includes(' xdr ')) continue;
 
+    // Strictly separate Wi-Fi vs Cellular and 11" vs 13" iPads
+    if (entry.connectivity === 'wifi' && isCell) continue;
+    if (entry.connectivity === 'cell' && (isWifi || !isCell)) continue;
+    if (entry.screen === '11' && has13) continue;
+    if (entry.screen === '13' && (has11 || !has13)) continue;
+
     let score = modelTokens.join(' ').length * 10;
+    if (entry.connectivity) score += 15;
+    if (entry.screen) score += 15;
 
     if (entry.variant) {
       const varTokens = cleanText(entry.variant).split(' ').filter(Boolean);
@@ -128,7 +151,11 @@ export function getDeviceMrpNumber(deviceName: string): number | null {
     }
   }
 
-  return best ? best.entry.priceInr : null;
+  return best ? best.entry : null;
+}
+
+export function getDeviceMrpNumber(deviceName: string): number | null {
+  return findBestMrpEntry(deviceName)?.priceInr ?? null;
 }
 
 /**
@@ -136,34 +163,8 @@ export function getDeviceMrpNumber(deviceName: string): number | null {
  * against the Apple Product Price List and returns a formatted MRP label like "MRP ₹1,64,900".
  */
 export function formatDeviceMrp(deviceName: string): string | null {
-  const hay = ` ${cleanText(deviceName)} `;
-  let best: { entry: MrpEntry; score: number } | null = null;
-
-  for (const entry of APPLE_INDIA_MRP_LIST) {
-    const modelTokens = cleanText(entry.model).split(' ').filter(Boolean);
-    if (!modelTokens.every((t) => hay.includes(` ${t} `))) continue;
-
-    if (entry.model === 'iPhone 17' && hay.includes(' 17e ')) continue;
-    if (entry.model === 'iPhone 18 Pro' && hay.includes(' pro max ')) continue;
-    if (entry.model === 'iPad' && (hay.includes(' pro ') || hay.includes(' air ') || hay.includes(' mini '))) continue;
-    if (entry.model === 'HomePod' && hay.includes(' mini ')) continue;
-    if (entry.model === 'Studio Display' && hay.includes(' xdr ')) continue;
-
-    let score = modelTokens.join(' ').length * 10;
-
-    if (entry.variant) {
-      const varTokens = cleanText(entry.variant).split(' ').filter(Boolean);
-      const matchedVar = varTokens.every((t) => hay.includes(` ${t} `));
-      if (!matchedVar) continue;
-      score += varTokens.join(' ').length * 20;
-    }
-
-    if (!best || score > best.score) {
-      best = { entry, score };
-    }
-  }
-
-  if (!best) return null;
-  const formatted = `₹${best.entry.priceInr.toLocaleString('en-IN')}`;
-  return best.entry.startsAt ? `MRP From ${formatted}` : `MRP ${formatted}`;
+  const entry = findBestMrpEntry(deviceName);
+  if (!entry) return null;
+  const formatted = `₹${entry.priceInr.toLocaleString('en-IN')}`;
+  return entry.startsAt ? `MRP From ${formatted}` : `MRP ${formatted}`;
 }
